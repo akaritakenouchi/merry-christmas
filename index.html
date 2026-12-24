@@ -224,95 +224,97 @@
     animation: bob 1.2s ease-in-out infinite alternate;
   }
 
-  /* ---------- ギフトタグ ---------- */
+  /* ---------- プレゼントの説明（スクロール連動） ---------- */
 
-  .gift { padding: 70px 22px 30px; display: flex; justify-content: center; }
-
-  .tagwrap {
+  .story {
     position: relative;
-    width: min(100%, 460px);
-    transform: rotate(-1deg);
-    filter: drop-shadow(0 18px 30px #000000aa);
+    padding-top: 45svh;
+    background: linear-gradient(#0000, #000 45svh);
+    color: #e6e6e6;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   }
+  .track { position: relative; }
+  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 
-  .tagwrap::before {
-    content: "";
+  .chap {
     position: absolute;
-    left: 50%;
-    top: -92px;
-    width: 4px;
-    height: 122px;
-    margin-left: -2px;
-    background: repeating-linear-gradient(180deg, #d92b2b 0 6px, #fff 6px 12px);
-    border-radius: 2px;
-    transform: rotate(3deg);
-    transform-origin: bottom;
-  }
-
-  .tag {
-    position: relative;
-    padding: 64px 22px 28px;
-    background:
-      radial-gradient(circle at 50% 30px, #060914 0 9px, #b89b6a 9px 12px, #0000 12.5px),
-      var(--paper);
-    color: var(--ink);
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-    font-size: 15.5px;
-    line-height: 1.95;
-    clip-path: polygon(16% 0, 84% 0, 100% 62px, 100% 100%, 0 100%, 0 62px);
-    border-radius: 0 0 10px 10px;
-  }
-
-  .tag h2 { margin: 6px 0 4px; font-size: 25px; line-height: 1.4; letter-spacing: .02em; }
-  .tag .to { font-family: var(--mono); font-size: 11.5px; color: #8a6b4a; letter-spacing: .06em; }
-  .tag p { margin: 14px 0; }
-  .tag strong { background: linear-gradient(#0000 62%, #ffd23f99 62%); }
-  .tag code { font-family: var(--mono); font-size: .86em; background: #2a1c1414; padding: 1px 5px; border-radius: 3px; }
-
-  .tag pre {
-    margin: 12px 0;
-    padding: 12px;
-    background: #14100c;
-    color: #7dffa8;
-    font-family: var(--mono);
-    font-size: min(11px, 2.85vw);
-    line-height: 1.6;
-    border-radius: 6px;
-    overflow-x: auto;
-  }
-
-  .tag ol { margin: 10px 0; padding: 0; list-style: none; counter-reset: n; }
-  .tag li { counter-increment: n; position: relative; padding: 7px 0 7px 38px; border-top: 1px dashed #2a1c1433; }
-  .tag li::before {
-    content: counter(n, decimal-leading-zero);
-    position: absolute;
-    left: 0;
-    top: 9px;
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 700;
-    color: #c8322d;
-  }
-
-  .stamp {
-    position: absolute;
-    right: 14px;
-    top: 74px;
-    padding: 4px 8px;
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: .08em;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px 30px;
     text-align: center;
-    color: #c8322d;
-    border: 2px solid #c8322d;
-    border-radius: 4px;
-    transform: rotate(9deg);
-    opacity: .78;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity, transform;
   }
+  .chap.left .inner { text-align: left; }
+  .chap p {
+    margin: 0;
+    white-space: nowrap;
+    font-size: clamp(12.5px, 3.85vw, 17px);
+    letter-spacing: .18em;
+    line-height: 2.5;
+  }
+  .chap p.gap { margin-top: 1.5em; }
+  .chap p.mono {
+    font-family: var(--mono);
+    font-size: min(11px, 2.8vw);
+    letter-spacing: 0;
+    line-height: 1.8;
+    color: #8fd8a8;
+  }
+  .chap .c { display: inline-block; text-align: center; }
+  .chap .c.h { opacity: 0; }
+  .chap .c.s { color: var(--green); }
+  .chap .c.s2 { color: var(--red); }
 
-  .finale { padding: 26px 16px max(90px, env(safe-area-inset-bottom)); text-align: center; }
+  .big {
+    font-size: clamp(54px, 17vw, 96px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1;
+    color: #dcdcdc;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .big sup { position: relative; top: .3em; margin-left: .12em; font-size: .26em; vertical-align: top; letter-spacing: 0; }
+  .bigsub { margin-top: 12px; font-size: clamp(17px, 5.4vw, 30px); letter-spacing: .02em; color: #cfcfcf; }
+
+  .hud {
+    position: absolute;
+    left: 18px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .22em;
+    color: #6a6a6a;
+  }
+  /* スクロールが進むほど灯っていくイルミネーション */
+  .lights { position: absolute; left: 0; right: 0; top: 0; height: 70px; pointer-events: none; }
+  .lights .wire {
+    position: absolute;
+    left: -6%;
+    width: 112%;
+    top: -46px;
+    height: 92px;
+    border: 1px solid #0000;
+    border-bottom-color: #ffffff38;
+    border-radius: 50%;
+  }
+  .lights i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -1px 0 0 -4.5px;
+    border-radius: 50%;
+    background: #2a2a2a;
+    transition: background .5s, box-shadow .5s;
+  }
+  .lights i.on { background: var(--c); box-shadow: 0 0 10px 2px var(--c), 0 0 26px 6px var(--c); animation: twinkle 1.6s ease-in-out infinite alternate; }
+
+  .finale { padding: 18svh 16px max(110px, env(safe-area-inset-bottom)); text-align: center; background: #000; }
   .finale .hh {
     margin: 0;
     font-size: clamp(26px, 8.4vw, 44px);
@@ -320,7 +322,14 @@
     color: var(--green);
     text-shadow: 0 0 18px #3ddc8488;
   }
-  .finale .sub { margin: 14px 0 26px; font-size: 12.5px; line-height: 1.9; color: #9aa6c8; }
+  .finale .sub {
+    margin: 22px 0 30px;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    font-size: 12.5px;
+    line-height: 2.2;
+    letter-spacing: .16em;
+    color: #8a8a8a;
+  }
   .finale button {
     font: inherit;
     font-size: 12.5px;
@@ -417,31 +426,16 @@
     <a class="more" href="#gift">▼ プレゼントの中身を見る</a>
   </section>
 
-  <section class="gift" id="gift">
-    <div class="tagwrap">
-      <article class="tag">
-        <div class="stamp">NICE LIST<br>✓ APPROVED</div>
-        <div class="to">TO: あなた / FROM: サンタ（代理）</div>
-        <h2>プレゼント獲得、<br>おめでとう！</h2>
-
-        <p>いまスマホをかざしたそのカード、<strong>書き換えできる NFC カード（NTAG215）</strong>です。3枚入っています。</p>
-
-        <p>1枚目に書いてあるのは、このページの URL だけ。カードの中身は、たったこれだけです。</p>
-        <pre id="dump"></pre>
-        <p>この数十バイトで、さっきの大騒ぎが起動しました。つまりこのページも、NFC カードの遊び方のひとつです。</p>
-
-        <p><strong>残りの2枚は空っぽ</strong>です。1枚あたり 504 bytes、好きに使ってください。「NFC Tools」などのスマホアプリがあれば、iPhone でも Android でもすぐ書き込めます。</p>
-
-        <ol>
-          <li>自分の GitHub やポートフォリオに飛ぶ名刺にする</li>
-          <li>デスクに貼って、かざすと作業用 BGM が流れるようにする</li>
-          <li>ショートカットや自動化アプリの起動スイッチにする</li>
-          <li>自分で作った Web ページの入口にする（このページのように）</li>
-        </ol>
-
-        <p>この1枚目も上書きできます。飽きたら遠慮なく消してください。</p>
-        <p>次は、あなたが何か面白いものを作る番です。</p>
-      </article>
+  <section class="story" id="gift">
+    <div class="track" id="track">
+      <div class="pin" id="pin">
+        <div class="chap" id="chap0">
+          <div class="big"><span id="bytes">000</span>bytes<sup>×3</sup></div>
+          <div class="bigsub">PRESENT in <span id="yr"></span></div>
+        </div>
+        <div class="hud" id="hud"></div>
+        <div class="lights" id="lights"><span class="wire"></span></div>
+      </div>
     </div>
   </section>
 
@@ -762,6 +756,7 @@
     fx.height = H * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     sizeLed(dpr);
+    measureStory();
   }
 
   function makeSnow() {
@@ -837,7 +832,7 @@
 
   function updateSanta(dt, t) {
     if (!santa.on) {
-      if (t > santa.next && !document.hidden) flySanta();
+      if (t > santa.next && !document.hidden && window.scrollY < H * 0.6) flySanta();
       return;
     }
     santa.t += dt / 6.5;
@@ -991,7 +986,7 @@
     drawGarland(t);
 
     // 花火
-    if (t > nextRocket && !document.hidden) {
+    if (t > nextRocket && !document.hidden && window.scrollY < H * 0.6) {
       launch(undefined, t - t0 > 14);
       nextRocket = t + rand(2.4, 6);
     }
@@ -1069,6 +1064,7 @@
     updateSanta(dt, t);
     updateSwarm(dt);
     drawLed(t);
+    updateStory(t);
 
     if (musicOn && ac && ac.currentTime > musicEnd) {
       musicOn = false;
@@ -1135,6 +1131,155 @@
     if (snow.length > 260) snow.splice(0, snow.length - 260);
     toast('✓ tree-shaking 完了: 未使用の雪を削除しました');
   });
+
+  /* ================= プレゼントの説明（スクロール連動） ================= */
+
+  // 1要素が1場面。'' は段落の区切り、先頭が # の行は等幅で表示します。
+  const STORY = [
+    { lines: ['プレゼント獲得、おめでとう。', '', 'いまスマホをかざしたカードは', '書き換えできる NFC カードです。', '', 'NTAG215 が、3枚入っています。'] },
+    { lines: [...hexdump(BYTES, 6).map((r) => '#' + r.padEnd(41)), '', '1枚目に書いてあるのは', 'このページの URL だけ。', '', `この ${BYTES.length} バイトで`, 'さっきの大騒ぎが起動しました。'] },
+    { lines: ['残りの2枚は、空っぽです。', '', '「NFC Tools」などのアプリで', 'iPhone でも Android でも', 'すぐに書き込めます。'] },
+    { left: true, lines: ['たとえば、', '', '01　GitHub に飛ぶ名刺にする', '02　かざすと作業用 BGM が流れる', '03　ショートカットの起動スイッチ', '04　自作ページの入口にする'] },
+    { lines: ['この1枚目も、上書きできます。', '', '次は、あなたが', '何か面白いものを作る番です。'] },
+  ];
+
+  const track = $('#track'), pin = $('#pin');
+  const chaps = [{ el: $('#chap0'), cells: [] }];
+  const HEX = '0123456789ABCDEF', HEX_WIDE = '０１２３４５６７８９ＡＢＣＤＥＦ';
+  let storyKey = '';
+
+  // 場面ごとのスクロール量（画面何枚分か）。文章の場面は長めにして、読む時間を確保する。
+  const SPANS = [0.8, 1.6, 1.8, 1.5, 1.6, 1.4];
+  const SPAN_TOTAL = SPANS.reduce((a, b) => a + b, 0);
+  const LIGHTS = 13, bulbs = [];
+  let lastIdx = -1, counted = false, litCount = -1;
+
+  function buildStory() {
+    $('#yr').textContent = new Date().getFullYear();
+    for (const s of STORY) {
+      const el = document.createElement('div');
+      el.className = 'chap' + (s.left ? ' left' : '');
+      const inner = document.createElement('div');
+      inner.className = 'inner';
+      const cells = [];
+      let gap = false;
+      for (let text of s.lines) {
+        if (!text) { gap = true; continue; }
+        const p = document.createElement('p');
+        if (text[0] === '#') { p.classList.add('mono'); text = text.slice(1); }
+        if (gap) { p.classList.add('gap'); gap = false; }
+        for (const ch of text) {
+          const c = document.createElement('span');
+          c.className = 'c';
+          c.textContent = ch === ' ' ? '\u00a0' : ch;
+          p.appendChild(c);
+          cells.push({ el: c, ch: c.textContent, blank: ch === ' ' || ch === '　', wide: ch.charCodeAt(0) > 0xff, state: 'r' });
+        }
+        inner.appendChild(p);
+      }
+      el.appendChild(inner);
+      pin.insertBefore(el, $('#hud'));
+      chaps.push({ el, cells });
+    }
+    track.style.height = `calc(${SPAN_TOTAL} * 100svh + 100svh)`;
+
+    const lights = $('#lights');
+    for (let i = 0; i < LIGHTS; i++) {
+      const b = document.createElement('i');
+      b.style.setProperty('--c', BULBS[i % BULBS.length]);
+      b.style.animationDelay = -rand(0, 2) + 's';
+      lights.appendChild(b);
+      bulbs.push(b);
+    }
+    measureStory();
+  }
+
+  // 文字が化けている間も行の幅が動かないよう、1文字ごとの幅を固定する
+  function measureStory() {
+    const all = chaps.flatMap((c) => c.cells);
+    if (!all.length) return;
+    for (const c of all) { c.el.style.width = ''; c.el.textContent = c.ch; c.el.className = 'c'; c.state = 'r'; }
+    const widths = all.map((c) => c.el.getBoundingClientRect().width);
+    all.forEach((c, i) => { c.el.style.width = widths[i] + 'px'; });
+
+    // 電球を、たるんだコード（楕円の下半分）に沿って並べる
+    const w = pin.clientWidth, a = w * 0.56, b = 46;
+    bulbs.forEach((el, i) => {
+      const x = (i + 0.5) / LIGHTS * w, dx = (x - w / 2) / a;
+      el.style.left = x + 'px';
+      el.style.top = (b * Math.sqrt(1 - dx * dx) + 3) + 'px';
+    });
+    storyKey = '';
+  }
+
+  function updateStory(t) {
+    if (chaps.length < 2) return;
+    const r = track.getBoundingClientRect(), vh = window.innerHeight;
+    if (r.top > vh || r.bottom < 0) return;
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
+    const tick = Math.floor(t * 14), key = p.toFixed(4) + ':' + tick;
+    if (key === storyKey) return;
+    storyKey = key;
+
+    const N = chaps.length;
+    let x = p * SPAN_TOTAL, idx = 0;
+    while (idx < N - 1 && x >= SPANS[idx]) { x -= SPANS[idx]; idx++; }
+    const q = Math.min(1, x / SPANS[idx]);
+
+    // 場面が進むたびに、音なしの花火を1発
+    if (idx > lastIdx && lastIdx >= 0) launch(undefined, true);
+    lastIdx = idx;
+
+    const lit = Math.round(p * LIGHTS);
+    if (lit !== litCount) {
+      bulbs.forEach((el, i) => el.classList.toggle('on', i < lit));
+      litCount = lit;
+    }
+
+    chaps.forEach((c, i) => {
+      if (i !== idx) {
+        if (c.shown) { c.el.style.opacity = 0; c.shown = false; }
+        return;
+      }
+      let o = Math.min(1, q / 0.1, (1 - q) / 0.1);
+      if (i === 0) o = Math.min(1, (1 - q) / 0.1);
+      if (i === N - 1) o = Math.min(1, q / 0.1);
+      c.el.style.opacity = o;
+      c.el.style.transform = `translateY(${((0.5 - q) * 44).toFixed(1)}px)`;
+      c.shown = true;
+
+      if (i === 0) {
+        // スクロール量で 000 → 504 まで数える
+        const k = Math.min(1, q / 0.6), eased = 1 - Math.pow(1 - k, 3);
+        $('#bytes').textContent = String(Math.round(504 * eased)).padStart(3, '0');
+        // 504 に届いた瞬間に紙吹雪
+        if (k >= 1 && !counted) {
+          counted = true;
+          const b = $('#bytes').getBoundingClientRect();
+          throwConfetti(W / 2, b.top + b.height / 2, -Math.PI / 2, 1.5, 60, 760);
+        } else if (k < 0.5) counted = false;
+        return;
+      }
+
+      // スクロール量に応じて、16進の文字化けから本来の文字へ解読されていく
+      const d = REDUCED ? 1 : Math.min(1, Math.max(0, (q - 0.05) / 0.5));
+      const total = c.cells.length, front = Math.max(6, total * 0.07);
+      const rev = d * (total + front) - front;
+      c.cells.forEach((cell, n) => {
+        const state = cell.blank || n < rev ? 'r' : n < rev + front && d > 0 ? 's' : 'h';
+        if (state === 's') {
+          cell.el.textContent = pick(cell.wide ? HEX_WIDE : HEX);
+          if (cell.state !== 's') cell.el.className = n % 2 ? 'c s2' : 'c s';
+        } else if (state !== cell.state) {
+          cell.el.textContent = cell.ch;
+          cell.el.className = state === 'h' ? 'c h' : 'c';
+        }
+        cell.state = state;
+      });
+    });
+
+    $('#hud').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}` + (p < 0.03 ? '　SCROLL ↓' : '');
+  }
 
   /* ================= 小ネタ ================= */
 
@@ -1218,11 +1363,11 @@
     if (!(d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25))) {
       $('#cacheNote').innerHTML = '<br><span class="dim"># 今日は 12/25 ではありませんが、キャッシュが効いているのでクリスマスです</span>';
     }
-    $('#dump').textContent = hexdump(BYTES).join('\n') + '\n\n→ ' + URL_ON_CARD;
 
     resize();
     makeSnow();
     buildTree();
+    buildStory();
     runTicker();
 
     last = t0 = performance.now() / 1000;
