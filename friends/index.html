@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0a07">
+<meta name="robots" content="noindex">
+<title>A Letter for You</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --display: "Cormorant Garamond", "Didot", "Bodoni 72", "Hoefler Text", Georgia, serif;
+    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --gold: #d9ae52;
+    --gold-light: #fff1c0;
+    --gold-deep: #8a6420;
+    --ivory: #f6eedc;
+    --ink: #2b2118;
+    --night: #0e0a07;
+    --wine: #8a1c2f;
+    --wine-light: #c2475c;
+    --wine-deep: #4a0a16;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    min-height: 100dvh;
+    color: var(--ivory);
+    font-family: var(--mincho);
+    background: var(--night);
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 板壁のような、ごく淡い縦の濃淡 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(90% 60% at 50% 100%, #6e142350 0%, #0000 70%),
+      radial-gradient(ellipse at center, #0000 40%, #000000c0 100%),
+      repeating-linear-gradient(90deg, #1e1610 0 58px, #130d09 58px 60px, #231910 60px 121px, #120c08 121px 123px, #1a130d 123px 190px, #110b07 190px 192px);
+  }
+
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #back { z-index: 0; }
+  #front { z-index: 6; }
+
+  /* ---------- 吊るしたオーナメント ---------- */
+
+  .hang { position: fixed; inset: 0 0 auto 0; height: 0; z-index: 1; pointer-events: none; }
+
+  .orn {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: 50% 0;
+    translate: -50% -110%;
+    transition: translate 1.6s cubic-bezier(.2, .9, .3, 1);
+    animation: sway var(--d) ease-in-out infinite alternate;
+  }
+  .ready .orn { translate: -50% 0; }
+  .orn .string { width: 1px; background: linear-gradient(#d9ae5200, #d9ae5299); }
+  .orn svg { display: block; filter: drop-shadow(0 0 10px #ffcf7066); margin-top: -1px; }
+
+  /* ---------- キャンドルと飾り ---------- */
+
+  .decor {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 6vw 16px;
+    pointer-events: none;
+  }
+  .decor::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 17px;
+    background: linear-gradient(#2a1d12, #0a0705);
+    border-top: 1px solid #d9ae5233;
+  }
+  .decor .group { display: flex; align-items: flex-end; gap: 12px; position: relative; }
+
+  .candle {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    background: linear-gradient(90deg, #a8946c, #fbf3df 38%, #efe2c2 62%, #9d8960);
+    border-radius: 4px 4px 1px 1px;
+  }
+  .candle::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -3px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff8e6;
+  }
+  .candle i { position: absolute; left: 50%; bottom: calc(100% - 1px); width: 2px; height: 7px; margin-left: -1px; background: #2a1a0c; }
+
+  .flame {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 3px);
+    width: 11px;
+    height: 27px;
+    margin-left: -5.5px;
+    border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+    background: radial-gradient(ellipse at 50% 82%, #fff 0 16%, #ffe08a 40%, #ff9d2e 72%, #ff7a0000 100%);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    scale: .2;
+    transition: opacity .9s, scale .9s;
+    animation: flicker 1.9s ease-in-out infinite alternate;
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 220px;
+    height: 220px;
+    margin: 0 0 -92px -110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffc85a4d, #ffb03a1f 36%, #0000 68%);
+    opacity: 0;
+    transition: opacity 1.2s;
+    animation: breathe 3.1s ease-in-out infinite alternate;
+  }
+  .candle.lit .flame { opacity: 1; scale: 1; }
+  .candle.lit .glow { opacity: 1; }
+
+  .orb {
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff3c9, #e0b455 36%, #8c6522 74%, #3d2a0c);
+    box-shadow: 0 0 24px #ffcf7033;
+  }
+  .orb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-image: radial-gradient(#fff9 .6px, #0000 1.1px);
+    background-size: 5px 5px;
+    mix-blend-mode: overlay;
+  }
+
+  .orb.wine {
+    background: radial-gradient(circle at 32% 28%, #e58a98, #8e1f33 36%, #4a0a16 74%, #1d0308);
+    box-shadow: 0 0 20px #8a1c2f55;
+  }
+  .orb.wine::after { display: none; }
+
+  /* ---------- 封筒 ---------- */
+
+  .intro {
+    position: relative;
+    z-index: 3;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    padding: 22dvh 20px 150px;
+    text-align: center;
+    transition: opacity .7s, transform .7s;
+  }
+  .intro.leaving { opacity: 0; transform: translateY(-16px) scale(.98); }
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 13px;
+    letter-spacing: .42em;
+    text-indent: .42em;
+    color: var(--gold);
+  }
+  .to { margin: 8px 0 0; font-size: 23px; letter-spacing: .12em; }
+
+  .env {
+    position: relative;
+    width: min(76vw, 310px);
+    aspect-ratio: 1.45;
+    padding: 0;
+    border: 0;
+    background: none;
+    perspective: 900px;
+    filter: drop-shadow(0 22px 34px #000000d0);
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 18px;
+    transition: opacity 1.2s .5s, translate 1.2s .5s;
+  }
+  .ready .env { opacity: 1; translate: 0 0; }
+
+  .env > * { position: absolute; inset: 0; }
+  .env-back { background: #cdbb93; border-radius: 6px; }
+  .env-liner {
+    clip-path: polygon(0 0, 100% 0, 50% 56%);
+    background:
+      repeating-linear-gradient(45deg, #ffffff1f 0 2px, #0000 2px 9px),
+      repeating-linear-gradient(-45deg, #ffffff1f 0 2px, #0000 2px 9px),
+      linear-gradient(#8e1f33, #4a0a16);
+  }
+  .peek {
+    inset: 8% 6% 8% 6%;
+    z-index: 2;
+    display: grid;
+    place-items: start center;
+    padding-top: 9%;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--gold-deep);
+    background: linear-gradient(#fdf8ec, #f3e9d2);
+    border-radius: 3px;
+    transition: transform .9s cubic-bezier(.3, .8, .3, 1) .55s;
+  }
+  .env-front {
+    z-index: 3;
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(#efe3c6, #dfcfa9);
+    border-radius: 6px;
+  }
+  .env-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+    background: linear-gradient(#0000000a, #00000018);
+  }
+  .flap {
+    z-index: 4;
+    clip-path: polygon(0 0, 100% 0, 50% 58%);
+    background: linear-gradient(#f5ebd2, #e3d3ad);
+    transform-origin: 50% 0;
+    transition: transform .75s cubic-bezier(.4, .1, .3, 1) .2s, z-index 0s .55s, background 0s .55s;
+  }
+  .seal {
+    inset: auto;
+    left: 50%;
+    top: 58%;
+    z-index: 5;
+    width: 60px;
+    height: 60px;
+    margin: -30px 0 0 -30px;
+    display: grid;
+    place-items: center;
+    border-radius: 47% 53% 50% 50% / 53% 47% 54% 46%;
+    background: radial-gradient(circle at 34% 28%, #d0596d, #8a1c2f 46%, #4a0a16 100%);
+    box-shadow: inset 0 0 0 6px #ffffff14, inset 0 -4px 7px #2a050c, 0 3px 9px #000000aa;
+    transition: transform .45s, opacity .45s;
+    animation: sealglow 1.8s ease-in-out infinite alternate;
+  }
+
+  .env.open .seal { transform: scale(1.7); opacity: 0; animation: none; }
+  /* 開いたフラップの裏は、ワインレッドの内張り */
+  .env.open .flap {
+    transform: rotateX(180deg);
+    z-index: 1;
+    background:
+      repeating-linear-gradient(45deg, #ffffff14 0 2px, #0000 2px 9px),
+      repeating-linear-gradient(-45deg, #ffffff14 0 2px, #0000 2px 9px),
+      linear-gradient(#4a0a16, #8e1f33);
+  }
+  .env.open .peek { transform: translateY(-64%); }
+
+  .hint { margin: 0; font-size: 13px; letter-spacing: .2em; color: #cdbb93; animation: fade 1.8s ease-in-out infinite alternate; }
+
+  /* ---------- 手紙（紙なし。スクロールに合わせて文字が現れる） ---------- */
+
+  .page { position: relative; z-index: 3; padding: 22dvh 30px 0; text-align: center; overflow-x: clip; }
+
+  .letter { position: relative; max-width: 420px; margin: 0 auto; }
+  /* 文字の後ろだけ、背景を少し沈める */
+  .letter::before {
+    content: "";
+    position: absolute;
+    inset: -5% -30%;
+    z-index: -1;
+    background: radial-gradient(closest-side, #0a0705e6, #0a0705b0 55%, #0a070500);
+    pointer-events: none;
+  }
+
+  .foil {
+    margin: 0;
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(64px, 21vw, 104px);
+    line-height: .9;
+    text-align: center;
+    color: var(--gold-deep);
+    background: linear-gradient(100deg, #8a6420 0%, #c9973a 22%, #fff1c0 42%, #c9973a 58%, #8a6420 100%);
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 6s linear infinite;
+  }
+
+  .rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 32px 0 34px; color: #c9a24d; }
+  .rule::before, .rule::after { content: ""; width: 54px; height: 1px; background: currentColor; opacity: .7; }
+
+  .letter .dear { margin: 0 0 26px; font-size: 19px; letter-spacing: .16em; }
+  .letter .body p { margin: 0 0 1.6em; font-size: 15px; line-height: 2.5; letter-spacing: .1em; text-wrap: balance; color: #efe6d0; }
+
+  .letter .from { margin: 34px 0 0; padding-top: 30px; border-top: 1px solid #d9ae5233; text-align: right; font-size: 16px; letter-spacing: .14em; }
+  .letter .from small { display: block; font-family: var(--display); font-style: italic; font-size: 34px; line-height: 1.2; color: var(--wine-light); letter-spacing: 0; }
+
+  /* まとまりごと、にじむように現れる要素 */
+  .reveal { opacity: 0; filter: blur(8px); transform: translateY(14px) scale(.97); transition: opacity 1.4s, filter 1.4s, transform 1.4s; }
+  .reveal.on { opacity: 1; filter: none; transform: none; }
+
+  /* 1文字ずつ、金色に光ってから落ち着く */
+  .ch { opacity: 0; color: var(--gold-light); text-shadow: 0 0 10px #ffcf70, 0 0 22px #ffb03a; transition: opacity .5s, color 1.6s .35s, text-shadow 1.6s .35s; }
+  .ch.on { opacity: 1; color: inherit; text-shadow: none; }
+  .ch.tw { animation: chtw 1.5s ease-in-out; }
+  @keyframes chtw { 45% { color: var(--gold-light); text-shadow: 0 0 6px #ffcf70, 0 0 16px #ffb03a99; } }
+
+  .ps {
+    max-width: 340px;
+    margin: 76px auto 0;
+    padding-top: 30px;
+    border-top: 1px solid #d9ae5244;
+    font-size: 12.5px;
+    line-height: 2.2;
+    letter-spacing: .08em;
+    color: #b9aa88;
+  }
+  .ps h2 { margin: 0 0 6px; font-family: var(--display); font-style: italic; font-weight: 500; font-size: 20px; color: var(--gold); letter-spacing: .04em; }
+  .ps p { margin: 0 0 .6em; }
+  .ps p:last-child { margin: 0; }
+
+  .scrollhint {
+    position: fixed;
+    left: 50%;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    z-index: 4;
+    transform: translateX(-50%);
+    font-family: var(--display);
+    font-size: 12px;
+    letter-spacing: .4em;
+    text-indent: .4em;
+    color: var(--gold);
+    transition: opacity .8s;
+    animation: fade 1.6s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .scrollhint::after { content: ""; display: block; width: 1px; height: 26px; margin: 8px auto 0; background: linear-gradient(var(--gold), #d9ae5200); }
+  .scrollhint.off { opacity: 0 !important; animation: none; }
+
+  .closing { padding: 54px 20px 210px; text-align: center; }
+  .closing p { margin: 0; font-family: var(--display); font-size: 13px; letter-spacing: .42em; text-indent: .42em; color: var(--gold); }
+  .closing button {
+    margin-top: 22px;
+    padding: 10px 18px;
+    font-family: var(--mincho);
+    font-size: 12.5px;
+    letter-spacing: .16em;
+    color: #cdbb93;
+    background: none;
+    border: 1px solid #d9ae5244;
+    border-radius: 40px;
+  }
+
+  #sound {
+    position: fixed;
+    right: 14px;
+    top: max(14px, env(safe-area-inset-top));
+    z-index: 7;
+    width: 42px;
+    height: 42px;
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--gold);
+    background: #0e0a07b0;
+    border: 1px solid #d9ae5266;
+    border-radius: 50%;
+  }
+  #sound.off { color: #6d5a36; text-decoration: line-through; }
+
+  @keyframes sway { from { rotate: calc(var(--a) * -1); } to { rotate: var(--a); } }
+  @keyframes flicker {
+    0% { transform: scale(1, 1) skewX(0deg); }
+    35% { transform: scale(.94, 1.07) skewX(-3deg); }
+    70% { transform: scale(1.05, .95) skewX(2.5deg); }
+    100% { transform: scale(.97, 1.04) skewX(-1.5deg); }
+  }
+  @keyframes breathe { from { transform: scale(.92); } to { transform: scale(1.06); } }
+  @keyframes sealglow { to { box-shadow: inset 0 0 0 6px #ffffff14, inset 0 -4px 7px #2a050c, 0 3px 9px #000000aa, 0 0 26px #ffcf70aa; } }
+  @keyframes fade { from { opacity: .35; } to { opacity: 1; } }
+  @keyframes shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(46px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes ink { from { opacity: 0; transform: translateY(7px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orn, .flame, .glow, .foil, .hint, .seal { animation: none; }
+    .line { animation-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+
+<noscript><p style="padding:40px 24px;text-align:center">Merry Christmas.<br>あたたかい冬を。</p></noscript>
+
+<canvas id="back" aria-hidden="true"></canvas>
+<div class="hang" id="hang" aria-hidden="true"></div>
+
+<div class="decor" aria-hidden="true">
+  <div class="group">
+    <div class="candle" style="--w:30px;--h:104px"><i></i><span class="glow"></span><span class="flame"></span></div>
+    <div class="candle" style="--w:26px;--h:62px"><i></i><span class="glow"></span><span class="flame"></span></div>
+    <div class="orb wine" style="--s:32px"></div>
+  </div>
+  <div class="group">
+    <div class="orb" style="--s:56px"></div>
+    <div class="candle" style="--w:32px;--h:80px"><i></i><span class="glow"></span><span class="flame"></span></div>
+  </div>
+</div>
+
+<section class="intro" id="intro">
+  <div>
+    <p class="eyebrow">A LETTER FOR YOU</p>
+    <p class="to" id="introTo"></p>
+  </div>
+  <button class="env" id="env" type="button" aria-label="封筒を開ける">
+    <span class="env-back"></span>
+    <span class="env-liner"></span>
+    <span class="peek">Merry Christmas</span>
+    <span class="env-front"></span>
+    <span class="flap"></span>
+    <span class="seal">
+      <svg width="26" height="26" viewBox="-13 -13 26 26"><path d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#e9c46a" opacity=".92"/></svg>
+    </span>
+  </button>
+  <p class="hint">封にふれて、開けてください</p>
+</section>
+
+<main class="page" id="page" hidden>
+  <article class="letter">
+    <h1 class="foil reveal" id="title">Merry<br>Christmas</h1>
+    <div class="rule reveal" id="rule">
+      <svg width="14" height="14" viewBox="-7 -7 14 14"><path d="M0-7 1.8-1.8 7 0 1.8 1.8 0 7-1.8 1.8-7 0-1.8-1.8Z" fill="currentColor"/></svg>
+    </div>
+    <p class="dear" id="dear"></p>
+    <div class="body" id="body"></div>
+    <p class="from reveal" id="from"></p>
+  </article>
+
+  <aside class="ps reveal" id="ps">
+    <h2>P.S.</h2>
+    <p>さっきスマホをかざしたカードは、中身を書き換えられる NFC カードです。</p>
+    <p>無料アプリ「NFC Tools」を使えば、好きな URL に入れ替えられます。お気に入りのプレイリストでも、思い出のアルバムでも。</p>
+    <p>もちろん、このまま冬のお守りにしてくれても。</p>
+  </aside>
+  <div class="scrollhint off" id="scrollhint">SCROLL</div>
+
+  <footer class="closing">
+    <p id="year"></p>
+    <button id="again" type="button">もう一度、封を切る</button>
+  </footer>
+</main>
+
+<button id="sound" type="button" hidden aria-label="音のオン・オフ">♪</button>
+<canvas id="front" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== ここを書き換えると手紙の中身が変わります ===== */
+
+  // 宛名と差出人は URL でも指定できます: ?to=ゆき&from=あかり
+  const DEFAULT_TO = '純子';
+  const DEFAULT_FROM = 'あかり';
+
+  // 本文（仮）。1要素が1段落です。
+  const MESSAGE = [
+    'Happy Merry Christmas!',
+    '今年も、たくさんの思い出をありがとう！いろんな挑戦をたくさんしたね〜！！',
+    '純子とたくさん遊べた一年で本当に楽しかったよ💖',
+    '一緒にアクティブヘルシーになれて本当に嬉しい！',
+    '２~3年前と比べてお互いめっちゃ元気なったな〜と思うし、人生山あり谷ありだけどどっちの時も一緒にいてくれてありがとう！！',
+    '来年もたくさんワクワクした時を過ごそう〜〜！！',
+    '来年もよろしくね！！',
+  ];
+
+  /* ================================================== */
+
+  const $ = (s) => document.querySelector(s);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GOLDS = ['#fff4cf', '#f2cf7a', '#d9a441', '#ffffff', '#ffe2a0'];
+
+  const q = new URLSearchParams(location.search);
+  const TO = (q.get('to') || DEFAULT_TO).slice(0, 24);
+  const FROM = (q.get('from') || DEFAULT_FROM).slice(0, 24);
+
+  $('#introTo').textContent = TO + 'へ';
+  $('#year').textContent = 'CHRISTMAS ' + new Date().getFullYear();
+
+  // 絵文字などを壊さないよう、見た目の1文字単位で分ける
+  const graphemes = (t) => (window.Intl && Intl.Segmenter)
+    ? [...new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(t)].map((s) => s.segment)
+    : [...t];
+
+  function charBlock(el, text) {
+    const cells = graphemes(text).map((ch) => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      el.appendChild(s);
+      return s;
+    });
+    return { el, cells, shown: 0, target: 0 };
+  }
+  const fadeBlock = (el) => ({ el, fade: true, done: false, target: 0 });
+
+  // 上から順に現れていく、手紙のまとまり
+  const blocks = [fadeBlock($('#title')), fadeBlock($('#rule')), charBlock($('#dear'), TO + 'へ')];
+  const body = $('#body');
+  for (const text of MESSAGE) {
+    const p = document.createElement('p');
+    body.appendChild(p);
+    blocks.push(charBlock(p, text));
+  }
+  const fromEl = $('#from');
+  const small = document.createElement('small');
+  small.textContent = 'with love,';
+  fromEl.append(small, FROM + 'より');
+  blocks.push(fadeBlock(fromEl), fadeBlock($('#ps')));
+
+  /* ---------- 吊るしたオーナメント ---------- */
+
+  function starSvg(size) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 0.42 : 1, a = -Math.PI / 2 + i * Math.PI / 5;
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    // 中心から各辺へ三角形を張り、明暗を交互にして折り紙の星のような立体感を出す
+    const shades = ['#fbe6a6', '#b98a36', '#f3d27a', '#a2772a'];
+    let faces = '';
+    for (let i = 0; i < 10; i++) {
+      const a = pts[i], b = pts[(i + 1) % 10];
+      faces += `<path d="M0 0L${a[0].toFixed(3)} ${a[1].toFixed(3)}L${b[0].toFixed(3)} ${b[1].toFixed(3)}Z" fill="${shades[(i + (i % 2 ? 1 : 0)) % 4]}"/>`;
+    }
+    return `<svg width="${size}" height="${size}" viewBox="-1.05 -1.05 2.1 2.1">${faces}</svg>`;
+  }
+
+  function ballSvg(size) {
+    const id = 'g' + Math.random().toString(36).slice(2, 8);
+    return `<svg width="${size}" height="${size * 1.18}" viewBox="0 0 100 118">
+      <defs><radialGradient id="${id}" cx="34%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#f0a3b0"/><stop offset=".38" stop-color="#8e1f33"/><stop offset="1" stop-color="#2a050c"/>
+      </radialGradient></defs>
+      <rect x="40" y="0" width="20" height="16" rx="3" fill="#c9a24d"/>
+      <circle cx="50" cy="66" r="50" fill="url(#${id})"/>
+      <ellipse cx="34" cy="46" rx="11" ry="16" fill="#fff" opacity=".22" transform="rotate(-28 34 46)"/>
+    </svg>`;
+  }
+
+  const ORNAMENTS = [
+    { x: 8, len: 17, type: 'star', size: 46 },
+    { x: 23, len: 8, type: 'ball', size: 22 },
+    { x: 37, len: 13, type: 'star', size: 24 },
+    { x: 59, len: 6, type: 'star', size: 17 },
+    { x: 74, len: 13, type: 'ball', size: 28 },
+    { x: 91, len: 20, type: 'star', size: 54 },
+  ];
+
+  const hang = $('#hang');
+  ORNAMENTS.forEach((o, i) => {
+    const d = document.createElement('div');
+    d.className = 'orn';
+    d.style.left = o.x + '%';
+    d.style.setProperty('--d', rand(3.2, 5.4).toFixed(2) + 's');
+    d.style.setProperty('--a', rand(1.6, 3.6).toFixed(2) + 'deg');
+    d.style.transitionDelay = (i * 0.13).toFixed(2) + 's';
+    d.style.animationDelay = (-rand(0, 5)).toFixed(2) + 's';
+    d.innerHTML = `<span class="string" style="height:${o.len}dvh"></span>` + (o.type === 'star' ? starSvg(o.size) : ballSvg(o.size));
+    hang.appendChild(d);
+  });
+
+  /* ---------- きらめき（玉ボケ・金の粉） ---------- */
+
+  const back = $('#back'), front = $('#front');
+  const bg = back.getContext('2d'), fg = front.getContext('2d');
+  let W = 0, H = 0;
+
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 96;
+  {
+    const s = sprite.getContext('2d');
+    const grad = s.createRadialGradient(48, 48, 0, 48, 48, 48);
+    grad.addColorStop(0, 'rgba(255,226,160,.9)');
+    grad.addColorStop(0.55, 'rgba(240,190,100,.55)');
+    grad.addColorStop(0.8, 'rgba(230,170,80,.22)');
+    grad.addColorStop(1, 'rgba(230,170,80,0)');
+    s.fillStyle = grad;
+    s.fillRect(0, 0, 96, 96);
+  }
+
+  const bokeh = [], dust = [], bursts = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = back.clientWidth;
+    H = back.clientHeight;
+    for (const [c, ctx] of [[back, bg], [front, fg]]) {
+      c.width = W * dpr;
+      c.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function seed() {
+    const nb = REDUCED ? 10 : 26, nd = REDUCED ? 20 : 80;
+    for (let i = 0; i < nb; i++) bokeh.push({ x: rand(0, W), y: rand(0, H), r: rand(8, 46), vy: rand(-7, -2), vx: rand(-3, 3), ph: rand(0, 6.28), sp: rand(0.3, 0.9), a: rand(0.1, 0.34) });
+    for (let i = 0; i < nd; i++) dust.push({ x: rand(0, W), y: rand(0, H), s: rand(0.6, 2), vy: rand(6, 22), ph: rand(0, 6.28), sp: rand(1.2, 4), c: pick(GOLDS) });
+  }
+
+  function sparkle(ctx, x, y, s, alpha, color) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    if (s > 1.5) {
+      // 大きめの粒は十字の光にする
+      ctx.fillRect(x - s * 2.2, y - 0.4, s * 4.4, 0.8);
+      ctx.fillRect(x - 0.4, y - s * 2.2, 0.8, s * 4.4);
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.6, 0, 6.28);
+    ctx.fill();
+  }
+
+  function burst(x, y, n, power) {
+    if (REDUCED) n = Math.ceil(n / 4);
+    for (let i = 0; i < n && bursts.length < 500; i++) {
+      const a = rand(0, 6.28), v = rand(20, power);
+      const life = rand(0.9, 2);
+      bursts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life, max: life, s: rand(0.7, 2.4), ph: rand(0, 6.28), c: pick(GOLDS) });
+    }
+  }
+
+  let last = 0;
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(t - last, 0.05);
+    last = t;
+
+    bg.clearRect(0, 0, W, H);
+    bg.globalCompositeOperation = 'lighter';
+    for (const b of bokeh) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.y < -b.r) { b.y = H + b.r; b.x = rand(0, W); }
+      bg.globalAlpha = b.a * (0.55 + 0.45 * Math.sin(b.ph + t * b.sp));
+      bg.drawImage(sprite, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    }
+    for (const d of dust) {
+      d.y += d.vy * dt;
+      d.x += Math.sin(d.ph + t * 0.6) * 5 * dt;
+      if (d.y > H + 4) { d.y = -4; d.x = rand(0, W); }
+      const tw = Math.sin(d.ph + t * d.sp);
+      sparkle(bg, d.x, d.y, d.s, 0.15 + 0.85 * tw * tw, d.c);
+    }
+    bg.globalAlpha = 1;
+    bg.globalCompositeOperation = 'source-over';
+
+    fg.clearRect(0, 0, W, H);
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const p = bursts[i];
+      p.life -= dt;
+      if (p.life <= 0) { bursts.splice(i, 1); continue; }
+      p.vx *= 1 - 1.8 * dt;
+      p.vy = p.vy * (1 - 1.8 * dt) + 46 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const tw = Math.sin(p.ph + t * 14);
+      sparkle(fg, p.x, p.y, p.s, Math.min(1, p.life / p.max * 1.5) * (0.35 + 0.65 * tw * tw), p.c);
+    }
+    fg.globalAlpha = 1;
+
+    updateLetter(dt);
+
+    if (musicOn && ac && ac.currentTime > musicEnd) { musicOn = false; updateSound(); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 音（Web Audio で合成したオルゴール） ---------- */
+
+  let ac = null, master = null, muted = false, musicOn = false, musicEnd = 0;
+  const soundBtn = $('#sound');
+
+  function initAudio() {
+    if (ac) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      ac = new AC();
+      master = ac.createGain();
+      master.gain.value = 0.7;
+      // 余韻を足すための、やわらかいエコー
+      const delay = ac.createDelay(), fb = ac.createGain(), wet = ac.createGain();
+      delay.delayTime.value = 0.31;
+      fb.gain.value = 0.3;
+      wet.gain.value = 0.35;
+      master.connect(ac.destination);
+      master.connect(delay);
+      delay.connect(fb).connect(delay);
+      delay.connect(wet).connect(ac.destination);
+      ac.resume();
+      return true;
+    } catch (e) {
+      ac = null;
+      return false;
+    }
+  }
+
+  function pluck(freq, t, vol, len) {
+    if (!ac) return;
+    for (const [mult, v, l] of [[1, vol, len], [2, vol * 0.3, len * 0.5], [3.01, vol * 0.1, len * 0.25]]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq * mult;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + l);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + l + 0.05);
+    }
+  }
+
+  // きよしこの夜（1818年、パブリックドメイン）。小文字は1オクターブ上。
+  const MELODY = 'G1.5 A.5 G1|E3|G1.5 A.5 G1|E3|d2 d1|B3|c2 c1|G3|A2 A1|c1.5 B.5 A1|G1.5 A.5 G1|E3|' +
+                 'A2 A1|c1.5 B.5 A1|G1.5 A.5 G1|E3|d2 d1|f1.5 d.5 B1|c3|e3|c1.5 G.5 E1|G1.5 F.5 D1|C3';
+  const CHORDS = 'CCCCGGCCFFCCFFCCGGCCCGC';
+  const NOTE = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99, A: 880, B: 987.77, c: 1046.5, d: 1174.66, e: 1318.51, f: 1396.91 };
+  const ARP = { C: [130.81, 196, 329.63], F: [174.61, 261.63, 440], G: [196, 293.66, 493.88] };
+  const BEAT = 0.6;
+
+  function startMusic() {
+    if (!ac) return;
+    let t = ac.currentTime + 1.3;
+    MELODY.split('|').forEach((bar, bi) => {
+      let bt = t;
+      for (const tok of bar.split(' ')) {
+        const beats = parseFloat(tok.slice(1));
+        pluck(NOTE[tok[0]], bt, 0.2, 1.1 + beats * 0.55);
+        bt += beats * BEAT;
+      }
+      ARP[CHORDS[bi]].forEach((f, k) => pluck(f, t + k * BEAT, 0.085, 1.6));
+      t += BEAT * 3;
+    });
+    pluck(130.81, t, 0.1, 3);
+    pluck(1046.5, t + 0.12, 0.12, 3);
+    musicEnd = t + 3;
+    musicOn = true;
+    updateSound();
+  }
+
+  function chime() {
+    if (!ac) return;
+    const notes = [1567.98, 1760, 2093, 2349.32, 2637.02];
+    const t = ac.currentTime;
+    pluck(pick(notes), t, 0.08, 1.2);
+    pluck(pick(notes), t + 0.07, 0.05, 1.2);
+  }
+
+  function updateSound() {
+    soundBtn.classList.toggle('off', muted || !musicOn);
+  }
+
+  soundBtn.addEventListener('click', () => {
+    if (!ac) { if (initAudio()) startMusic(); }
+    else if (!musicOn) { muted = false; startMusic(); }
+    else muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 0.7;
+    updateSound();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) ac.suspend(); else ac.resume();
+  });
+
+  /* ---------- スクロールに合わせて手紙が現れる ---------- */
+
+  const page = $('#page');
+  const candles = [...document.querySelectorAll('.candle')];
+  const CHARS_PER_SEC = 20;
+  let charBudget = 0, twinkleWait = 0;
+
+  function updateLetter(dt) {
+    if (page.hidden) return;
+    const vh = window.innerHeight;
+    const max = document.documentElement.scrollHeight - vh;
+    const atEnd = window.scrollY >= max - 6;
+    charBudget = Math.min(charBudget + dt * CHARS_PER_SEC, 3);
+
+    for (const b of blocks) {
+      const r = b.el.getBoundingClientRect();
+      // 画面に入ったまとまりは、スクロールを待たずに自動で最後まで現れる
+      if (atEnd || r.top < vh * 0.9) b.target = 1;
+
+      if (b.fade) {
+        if (b.done) continue;
+        if (b.target < 0.25) break;
+        b.done = true;
+        b.el.classList.add('on');
+        burst(r.left + r.width / 2, r.top + r.height / 2, 36, 210);
+        continue;
+      }
+
+      // 語の途中で止まって見えないよう、ほぼ現れきったら最後まで出す
+      const want = b.target > 0.8 ? b.cells.length : Math.floor(b.target * b.cells.length);
+      while (b.shown < want && charBudget >= 1) {
+        const c = b.cells[b.shown++];
+        c.classList.add('on');
+        charBudget--;
+        // 現れた文字の位置から、金の粉がこぼれる
+        const cr = c.getBoundingClientRect();
+        burst(cr.left + cr.width / 2, cr.top + cr.height / 2, 2, 70);
+      }
+      // 前のまとまりが現れきるまで、次には進まない
+      if (b.shown < b.cells.length) break;
+    }
+
+    // 現れたあとも、ときどきどこかの文字が控えめにきらめく
+    twinkleWait -= dt;
+    if (twinkleWait <= 0 && !REDUCED) {
+      twinkleWait = rand(0.25, 0.6);
+      const shown = blocks.filter((b) => b.cells && b.shown > 0);
+      if (shown.length) {
+        const b = pick(shown), c = b.cells[(Math.random() * b.shown) | 0];
+        const cr = c.getBoundingClientRect();
+        if (cr.top > 0 && cr.bottom < vh && !c.classList.contains('tw')) {
+          c.classList.add('tw');
+          setTimeout(() => c.classList.remove('tw'), 1500);
+          burst(cr.left + cr.width / 2, cr.top + cr.height * 0.3, 1, 30);
+        }
+      }
+    }
+
+    // 読み進めるほど、キャンドルが灯っていく
+    const prog = max > 0 ? window.scrollY / max : 1;
+    if (prog > 0.3) candles[1].classList.add('lit');
+    if (prog > 0.7 || atEnd) candles[2].classList.add('lit');
+    if (window.scrollY > 30) $('#scrollhint').classList.add('off');
+  }
+
+  /* ---------- 開封 ---------- */
+
+  const env = $('#env'), intro = $('#intro');
+  let opened = false;
+
+  env.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    initAudio();
+
+    const r = env.querySelector('.seal').getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 90, 260);
+    chime();
+    env.classList.add('open');
+    $('.hint').style.visibility = 'hidden';
+    startMusic();
+
+    setTimeout(() => intro.classList.add('leaving'), 1750);
+    setTimeout(() => {
+      intro.hidden = true;
+      page.hidden = false;
+      window.scrollTo(0, 0);
+      soundBtn.hidden = !(window.AudioContext || window.webkitAudioContext);
+      updateSound();
+      setTimeout(() => { if (window.scrollY < 30) $('#scrollhint').classList.remove('off'); }, 3200);
+      burst(W / 2, H * 0.3, 60, 320);
+    }, 2400);
+  });
+
+  // 開封後は、ふれた場所に金の粉が舞う
+  document.addEventListener('click', (e) => {
+    if (!opened || page.hidden || e.target.closest('button')) return;
+    burst(e.clientX, e.clientY, 26, 170);
+    chime();
+  });
+
+  $('#again').addEventListener('click', () => location.reload());
+
+  /* ---------- 開始 ---------- */
+
+  resize();
+  seed();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+  candles[0].classList.add('lit');
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+})();
+</script>
+
+</body>
+</html>
