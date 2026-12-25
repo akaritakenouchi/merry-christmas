@@ -234,7 +234,8 @@
     font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   }
   .track { position: relative; }
-  .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  /* 雪や花火のキャンバス（z-index: 5）より手前に置き、雪が文字の後ろを通るようにする */
+  .pin { position: sticky; top: 0; z-index: 6; height: 100svh; overflow: hidden; pointer-events: none; }
 
   .chap {
     position: absolute;
@@ -248,6 +249,13 @@
     opacity: 0;
     pointer-events: none;
     will-change: opacity, transform;
+  }
+  /* 文字の後ろに敷く、ふちのぼけた薄い黒 */
+  .chap .inner, .chap .plate {
+    padding: 6px 14px;
+    background: #000000b3;
+    box-shadow: 0 0 22px 16px #000000b3;
+    border-radius: 14px;
   }
   .chap.left .inner { text-align: left; }
   .chap p {
@@ -430,8 +438,10 @@
     <div class="track" id="track">
       <div class="pin" id="pin">
         <div class="chap" id="chap0">
-          <div class="big"><span id="bytes">000</span>bytes<sup>×3</sup></div>
-          <div class="bigsub">PRESENT in <span id="yr"></span></div>
+          <div class="plate">
+            <div class="big"><span id="bytes">000</span>bytes<sup>×3</sup></div>
+            <div class="bigsub">PRESENT in <span id="yr"></span></div>
+          </div>
         </div>
         <div class="hud" id="hud"></div>
         <div class="lights" id="lights"><span class="wire"></span></div>
@@ -974,10 +984,15 @@
 
     // 雪
     g.fillStyle = '#fff';
-    for (const s of snow) {
+    for (let i = snow.length - 1; i >= 0; i--) {
+      const s = snow[i];
       s.y += s.vy * dt;
       s.x += Math.sin(s.ph + t * 1.3) * s.sw * dt;
-      if (s.y > H + 5) { s.y = -5; s.x = rand(0, W); }
+      if (s.y > H + 5) {
+        // ツリーを揺らして落ちた雪は、画面の外に出たら消す
+        if (s.temp) { snow.splice(i, 1); continue; }
+        s.y = -5; s.x = rand(0, W);
+      }
       g.globalAlpha = s.a;
       g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.28); g.fill();
     }
@@ -1126,7 +1141,7 @@
     tree.classList.add('shaking');
     const r = tree.getBoundingClientRect();
     for (let i = 0; i < 30; i++) {
-      snow.push({ x: rand(r.left, r.right), y: rand(r.top, r.top + r.height * 0.6), r: rand(1.5, 3.5), vy: rand(90, 220), ph: rand(0, 6.28), sw: rand(8, 28), a: 0.95 });
+      snow.push({ x: rand(r.left, r.right), y: rand(r.top, r.top + r.height * 0.6), r: rand(1.5, 3.5), vy: rand(90, 220), ph: rand(0, 6.28), sw: rand(8, 28), a: 0.95, temp: true });
     }
     if (snow.length > 260) snow.splice(0, snow.length - 260);
     toast('✓ tree-shaking 完了: 未使用の雪を削除しました');
